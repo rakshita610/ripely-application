@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Ripely"/>
+<meta name="theme-color" content="#0D1B2A"/>
+<title>Ripely</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset ─────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#2080F0;
+  --blue-dark:#1560CC;
+  --blue-light:#E8F1FF;
+  --blue-xlight:#F2F7FF;
+  --bg:#F0F4FB;
+  --surface:#FFFFFF;
+  --surface2:#F5F8FF;
+  --border:#E4EAF4;
+  --text:#0D1B2A;
+  --text2:#4A5568;
+  --text3:#9BA8BB;
+  --red:#EF4444;
+  --red-light:#FFF0F0;
+  --amber:#F59E0B;
+  --amber-light:#FFFBEB;
+  --green:#10B981;
+  --green-light:#ECFDF5;
+  --r:16px;
+  --r-sm:10px;
+  --r-xs:6px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+  --nav-h:72px;
+  --head-h:56px;
+  --font-h:'Syne',sans-serif;
+  --font-b:'Instrument Sans',sans-serif;
+  --font-m:'DM Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:var(--font-b);color:var(--text);position:fixed;inset:0;overscroll-behavior:none}
+button{cursor:pointer;border:none;font-family:var(--font-b);background:none}
+input,select,textarea{font-family:var(--font-b);outline:none;-webkit-appearance:none}
+img{display:block}
+
+/* ── APP SHELL ──────────────────────────────────────── */
+.app{
+  display:flex;flex-direction:column;
+  height:100%;
+  padding-top:var(--safe-top);
+  padding-bottom:var(--safe-bot);
+}
+
+/* ── STATUS BAR AREA ────────────────────────────────── */
+.status-area{
+  height:var(--safe-top);
+  background:var(--surface);
+  position:fixed;top:0;left:0;right:0;z-index:99;
+}
+
+/* ── HEADER ─────────────────────────────────────────── */
+.app-header{
+  position:fixed;
+  top:var(--safe-top);left:0;right:0;
+  height:var(--head-h);
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;
+  z-index:50;
+}
+.header-logo{font-family:var(--font-h);font-size:20px;font-weight:800;color:var(--text);letter-spacing:-0.5px}
+.header-logo span{color:var(--blue)}
+.header-right{display:flex;align-items:center;gap:10px}
+.header-btn{
+  width:38px;height:38px;border-radius:50%;
+  background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;position:relative;
+}
+.header-title{font-family:var(--font-h);font-size:17px;font-weight:700;color:var(--text)}
+.notif-dot{position:absolute;top:7px;right:7px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--surface)}
+
+/* ── SCROLL CONTAINER ───────────────────────────────── */
+.screen-wrap{
+  position:fixed;
+  top:calc(var(--safe-top) + var(--head-h));
+  left:0;right:0;
+  bottom:calc(var(--safe-bot) + var(--nav-h));
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+}
+.screen-wrap::-webkit-scrollbar{display:none}
+
+/* ── SCREENS ─────────────────────────────────────────── */
+.screen{display:none;padding:16px 16px 24px;min-height:100%;animation:fade-in .18s ease}
+.screen.active{display:block}
+@keyframes fade-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── BOTTOM NAV ─────────────────────────────────────── */
+.bottom-nav{
+  position:fixed;
+  bottom:0;left:0;right:0;
+  height:calc(var(--nav-h) + var(--safe-bot));
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  display:flex;align-items:flex-start;
+  padding-top:8px;
+  padding-bottom:var(--safe-bot);
+  z-index:50;
+}
+.nav-tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:4px 0;cursor:pointer;position:relative;
+}
+.nav-tab-icon{font-size:22px;line-height:1;transition:transform .15s}
+.nav-tab-label{font-size:10px;font-weight:600;color:var(--text3);transition:color .15s;letter-spacing:.2px}
+.nav-tab.active .nav-tab-label{color:var(--blue)}
+.nav-tab.active .nav-tab-icon{transform:scale(1.12)}
+.nav-tab-badge{
+  position:absolute;top:0;right:calc(50% - 18px);
+  background:var(--red);color:#fff;
+  font-size:9px;font-weight:800;padding:1px 5px;border-radius:999px;
+  font-family:var(--font-m);border:2px solid var(--surface);
+}
+
+/* ── CARDS ────────────────────────────────────────────── */
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:18px;margin-bottom:12px;box-shadow:0 1px 8px rgba(13,27,42,.05)}
+.card-title{font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.card-link{font-size:12px;color:var(--blue);font-weight:600}
+
+/* ── STAT ROW ────────────────────────────────────────── */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-box{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:14px 16px;box-shadow:0 1px 8px rgba(13,27,42,.05)}
+.stat-box-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+.stat-box-val{font-family:var(--font-h);font-size:26px;font-weight:800;line-height:1}
+.stat-box-sub{font-size:11px;color:var(--text2);margin-top:5px}
+
+/* ── ALERT STRIP ─────────────────────────────────────── */
+.alert-strip{
+  background:linear-gradient(135deg,#C0202020,#991B1B);
+  background:linear-gradient(135deg,#C42121,#991B1B);
+  border-radius:var(--r);padding:16px;margin-bottom:12px;color:#fff;
+  box-shadow:0 4px 20px rgba(196,33,33,.3);
+  animation:pulse-glow 2.5s infinite;
+}
+@keyframes pulse-glow{0%,100%{box-shadow:0 4px 20px rgba(196,33,33,.3)}50%{box-shadow:0 4px 30px rgba(196,33,33,.55)}}
+.alert-strip-top{font-size:10px;font-weight:700;opacity:.75;letter-spacing:1px;text-transform:uppercase;font-family:var(--font-m);margin-bottom:5px}
+.alert-strip-title{font-family:var(--font-h);font-size:15px;font-weight:800;margin-bottom:3px}
+.alert-strip-sub{font-size:12px;opacity:.8;line-height:1.4}
+.alert-strip-btns{display:flex;gap:8px;margin-top:13px}
+.strip-btn{flex:1;padding:9px;border-radius:var(--r-sm);font-size:12px;font-weight:700;font-family:var(--font-b);text-align:center}
+.strip-btn.ghost{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.strip-btn.solid{background:#fff;color:#C42121}
+
+/* ── ITEM LIST ────────────────────────────────────────── */
+.item-list{display:flex;flex-direction:column;gap:0}
+.item-row{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 0;border-bottom:1px solid var(--border);
+  cursor:pointer;
+  -webkit-user-select:none;
+}
+.item-row:last-child{border-bottom:none}
+.item-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dot-red{background:var(--red)}
+.dot-amber{background:var(--amber)}
+.dot-green{background:var(--green)}
+.item-info{flex:1;min-width:0}
+.item-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-sub{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--font-m)}
+.item-right{text-align:right;flex-shrink:0}
+.item-days{font-family:var(--font-m);font-size:12px;font-weight:600}
+.item-days.red{color:var(--red)}
+.item-days.amber{color:var(--amber)}
+.item-days.green{color:var(--green)}
+
+/* ── PILLS ────────────────────────────────────────────── */
+.pill{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;font-family:var(--font-m);letter-spacing:.3px}
+.pill-red{background:var(--red-light);color:var(--red)}
+.pill-amber{background:var(--amber-light);color:#92400E}
+.pill-green{background:var(--green-light);color:#065F46}
+.pill-blue{background:var(--blue-light);color:var(--blue-dark)}
+
+/* ── PROGRESS ────────────────────────────────────────── */
+.prog-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.prog-row:last-child{border-bottom:none}
+.prog-label{font-size:12px;font-weight:500;min-width:100px}
+.prog-bar{flex:1;height:5px;background:var(--border);border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;border-radius:999px}
+.prog-val{font-size:11px;font-weight:700;font-family:var(--font-m);min-width:28px;text-align:right}
+
+/* ── SEARCH & FILTERS ────────────────────────────────── */
+.search-row{display:flex;gap:8px;margin-bottom:14px;align-items:center}
+.search-box{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:0 13px;height:42px}
+.search-box input{flex:1;border:none;background:none;font-size:13px;color:var(--text)}
+.search-box input::placeholder{color:var(--text3)}
+.filter-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin-bottom:14px}
+.filter-pills::-webkit-scrollbar{display:none}
+.filter-pill{white-space:nowrap;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text2);flex-shrink:0}
+.filter-pill.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ── INVENTORY TABLE (mobile) ────────────────────────── */
+.inv-card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;box-shadow:0 1px 8px rgba(13,27,42,.05)}
+.inv-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.inv-item:last-child{border-bottom:none}
+.inv-item:active{background:var(--blue-xlight)}
+.inv-item-left{flex:1;min-width:0}
+.inv-item-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.inv-item-meta{font-size:11px;color:var(--text3);font-family:var(--font-m)}
+.inv-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+
+/* ── FORM ────────────────────────────────────────────── */
+.form-section{margin-bottom:16px}
+.form-section-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;padding:0 2px}
+.form-card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;box-shadow:0 1px 8px rgba(13,27,42,.05)}
+.form-row{border-bottom:1px solid var(--border)}
+.form-row:last-child{border-bottom:none}
+.form-row label{display:block;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;padding:13px 16px 4px}
+.form-row input,.form-row select{display:block;width:100%;padding:0 16px 13px;font-size:14px;color:var(--text);background:none;border:none}
+.form-row select{cursor:pointer}
+
+.threshold-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px}
+.threshold-opt{border-radius:var(--r-sm);border:2px solid var(--border);padding:12px 8px;text-align:center;cursor:pointer;transition:all .15s}
+.threshold-opt.sel-red{border-color:var(--red);background:var(--red-light)}
+.threshold-opt.sel-amber{border-color:var(--amber);background:var(--amber-light)}
+.threshold-opt.sel-green{border-color:var(--green);background:var(--green-light)}
+.threshold-opt-label{font-size:11px;font-weight:700;font-family:var(--font-m);margin-bottom:3px}
+.threshold-opt-days{font-size:10px;color:var(--text2)}
+
+.form-submit-row{padding:8px 0 0}
+.btn-primary{width:100%;height:50px;border-radius:var(--r-sm);background:var(--blue);color:#fff;font-size:15px;font-weight:700;border:none;font-family:var(--font-b);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-secondary{width:100%;height:44px;border-radius:var(--r-sm);background:var(--surface2);color:var(--text2);font-size:14px;font-weight:600;border:1px solid var(--border);margin-top:10px;font-family:var(--font-b)}
+
+/* ── AI CHAT ─────────────────────────────────────────── */
+.chat-messages{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.bubble-wrap{display:flex;gap:8px;max-width:90%}
+.bubble-wrap.user{align-self:flex-end;flex-direction:row-reverse}
+.bubble-avatar{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:2px}
+.bubble-wrap.ai .bubble-avatar{background:var(--blue-light)}
+.bubble-wrap.user .bubble-avatar{background:var(--blue-dark);color:#fff;font-size:11px;font-weight:700}
+.bubble{padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.55}
+.bubble-wrap.ai .bubble{background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px}
+.bubble-wrap.user .bubble{background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+
+.chat-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.chat-chips::-webkit-scrollbar{display:none}
+.chat-chip{white-space:nowrap;font-size:11px;font-weight:600;padding:6px 13px;border-radius:999px;background:var(--blue-light);color:var(--blue);border:1px solid rgba(32,128,240,.2);flex-shrink:0;cursor:pointer}
+
+.chat-input-bar{
+  display:flex;gap:8px;align-items:center;
+  background:var(--surface);border:1px solid var(--border);border-radius:999px;
+  padding:6px 6px 6px 16px;
+  box-shadow:0 2px 12px rgba(13,27,42,.08);
+}
+.chat-input-bar input{flex:1;border:none;background:none;font-size:13px;color:var(--text)}
+.chat-input-bar input::placeholder{color:var(--text3)}
+.chat-send{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ── AI CONTEXT CARD ─────────────────────────────────── */
+.context-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:12px}
+.context-strip::-webkit-scrollbar{display:none}
+.context-chip{flex-shrink:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 14px;min-width:120px}
+.context-chip-name{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100px}
+.context-chip-days{font-size:14px;font-weight:800;font-family:var(--font-m)}
+
+/* ── TAGS ────────────────────────────────────────────── */
+.tag-grid{display:flex;flex-direction:column;gap:10px}
+.tag-card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:16px;box-shadow:0 1px 8px rgba(13,27,42,.05)}
+.tag-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tag-id{font-family:var(--font-m);font-size:12px;font-weight:600;color:var(--blue)}
+.tag-product-name{font-size:14px;font-weight:700;margin-bottom:2px}
+.tag-loc{font-size:11px;color:var(--text3);font-family:var(--font-m);margin-bottom:10px}
+.tag-batt-row{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.tag-batt-bar{flex:1;height:5px;background:var(--border);border-radius:999px;overflow:hidden}
+.tag-batt-fill{height:100%;border-radius:999px}
+.tag-batt-label{font-size:11px;font-family:var(--font-m);font-weight:600}
+.tag-actions{display:flex;gap:8px}
+.tag-btn{flex:1;height:36px;border-radius:var(--r-xs);border:1px solid var(--border);background:var(--surface2);font-size:12px;font-weight:600;color:var(--text2)}
+
+/* ── OUTLETS ─────────────────────────────────────────── */
+.outlet-card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:16px;margin-bottom:10px;display:flex;gap:14px;cursor:pointer;transition:all .15s;box-shadow:0 1px 8px rgba(13,27,42,.05)}
+.outlet-card:active{background:var(--blue-xlight);border-color:var(--blue)}
+.outlet-icon{width:44px;height:44px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.outlet-name{font-size:14px;font-weight:700;margin-bottom:4px}
+.outlet-desc{font-size:12px;color:var(--text2);line-height:1.45}
+.outlet-tags-row{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.otag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;font-family:var(--font-m)}
+.otag-blue{background:var(--blue-light);color:var(--blue-dark)}
+.otag-amber{background:var(--amber-light);color:#92400E}
+.otag-green{background:var(--green-light);color:#065F46}
+
+/* ── ANALYTICS ───────────────────────────────────────── */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.metric-box{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:14px;box-shadow:0 1px 8px rgba(13,27,42,.05)}
+.metric-icon{font-size:20px;margin-bottom:7px}
+.metric-val{font-family:var(--font-h);font-size:24px;font-weight:800}
+.metric-label{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.3}
+.metric-trend{font-size:10px;font-weight:700;margin-top:5px}
+.trend-up{color:var(--green)}
+.trend-dn{color:var(--red)}
+
+.chart-wrap{display:flex;align-items:flex-end;gap:6px;height:100px;margin-top:10px}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.chart-bar{width:100%;border-radius:4px 4px 0 0;background:var(--blue-light);transition:height .5s;min-height:4px}
+.chart-lbl{font-size:9px;color:var(--text3);font-family:var(--font-m)}
+.chart-v{font-size:9px;font-weight:700;color:var(--text2);font-family:var(--font-m)}
+
+/* ── MODAL ────────────────────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(13,27,42,.6);backdrop-filter:blur(6px);z-index:200;display:none;align-items:flex-end;justify-content:center;padding-bottom:var(--safe-bot)}
+.modal-overlay.open{display:flex}
+.modal-sheet{
+  background:var(--surface);
+  border-radius:24px 24px 0 0;
+  width:100%;max-height:85vh;overflow-y:auto;
+  padding:20px 20px calc(20px + var(--safe-bot));
+  animation:sheet-up .28s cubic-bezier(.32,.72,0,1);
+  scrollbar-width:none;
+}
+.modal-sheet::-webkit-scrollbar{display:none}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:40px;height:4px;border-radius:999px;background:var(--border);margin:0 auto 18px}
+.sheet-title{font-family:var(--font-h);font-size:18px;font-weight:800;margin-bottom:16px}
+.sheet-close{float:right;width:30px;height:30px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px}
+
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.detail-box{background:var(--surface2);border-radius:var(--r-sm);padding:12px;border:1px solid var(--border)}
+.detail-box-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.detail-box-val{font-size:15px;font-weight:700}
+.ai-rec-box{background:var(--blue-xlight);border:1px solid rgba(32,128,240,.2);border-radius:var(--r-sm);padding:12px;margin-bottom:14px}
+.ai-rec-label{font-size:10px;font-weight:700;color:var(--blue);margin-bottom:4px}
+.ai-rec-text{font-size:12px;color:var(--text2);line-height:1.45}
+.sheet-btns{display:flex;gap:8px}
+.sheet-btn{flex:1;height:44px;border-radius:var(--r-sm);font-size:13px;font-weight:700;font-family:var(--font-b)}
+.sheet-btn.primary{background:var(--blue);color:#fff}
+.sheet-btn.secondary{background:var(--surface2);border:1px solid var(--border);color:var(--text2)}
+
+/* ── TOAST ────────────────────────────────────────────── */
+.toast-wrap{position:fixed;top:calc(var(--safe-top) + 70px);left:12px;right:12px;z-index:300;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  background:var(--text);color:#fff;border-radius:var(--r-sm);
+  padding:13px 16px;font-size:13px;font-weight:500;
+  box-shadow:0 8px 32px rgba(13,27,42,.25);
+  display:flex;align-items:center;gap:10px;
+  animation:toast-drop .3s cubic-bezier(.32,.72,0,1);
+}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+.toast.info{border-left:3px solid var(--blue)}
+@keyframes toast-drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTION LABEL ────────────────────────────────────── */
+.section-lbl{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;padding:0 2px}
+
+/* ── BANNER ───────────────────────────────────────────── */
+.info-banner{border-radius:var(--r-sm);padding:12px 14px;margin-bottom:12px;font-size:12px;line-height:1.45;display:flex;align-items:flex-start;gap:10px}
+.info-banner.warn{background:var(--amber-light);border:1px solid rgba(245,158,11,.3);color:#92400E}
+.info-banner.info{background:var(--blue-xlight);border:1px solid rgba(32,128,240,.2);color:var(--blue-dark)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="app">
+  <!-- STATUS BAR -->
+  <div class="status-area"></div>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-logo" id="header-logo">Ripe<span>ly</span></div>
+    <div class="header-title" id="header-title" style="position:absolute;left:50%;transform:translateX(-50%)"></div>
+    <div class="header-right">
+      <button class="header-btn" onclick="openModal('notif-modal')">🔔<div class="notif-dot"></div></button>
+    </div>
+  </header>
+
+  <!-- SCREENS -->
+  <div class="screen-wrap">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="screen active" id="s-home">
+      <div class="alert-strip">
+        <div class="alert-strip-top">⚠ Critical Alert</div>
+        <div class="alert-strip-title">Strawberries expiring in 3 days</div>
+        <div class="alert-strip-sub">48 packs · Aisle 14 · Action required now</div>
+        <div class="alert-strip-btns">
+          <div class="strip-btn ghost" onclick="goTo('outlets')">Find Outlet</div>
+          <div class="strip-btn solid" onclick="toast('✅ 25% discount applied to tag','success')">Auto-Discount</div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-box-label">Expiring Soon</div>
+          <div class="stat-box-val" style="color:var(--red)">4</div>
+          <div class="stat-box-sub">items · next 14 days</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">Waste Saved</div>
+          <div class="stat-box-val" style="color:var(--green)">$847</div>
+          <div class="stat-box-sub">this month (SGD)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">Tracked Items</div>
+          <div class="stat-box-val" style="color:var(--blue)">24</div>
+          <div class="stat-box-sub">active records</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">Smart Tags</div>
+          <div class="stat-box-val">18</div>
+          <div class="stat-box-sub">16 synced</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Expiring Soon <span class="card-link" onclick="goTo('inventory')">All →</span></div>
+        <div class="item-list" id="home-items"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">By Category</div>
+        <div class="prog-row"><div class="prog-label">Fresh Produce</div><div class="prog-bar"><div class="prog-fill" style="width:75%;background:var(--red)"></div></div><div class="prog-val" style="color:var(--red)">6</div></div>
+        <div class="prog-row"><div class="prog-label">Dairy</div><div class="prog-bar"><div class="prog-fill" style="width:50%;background:var(--amber)"></div></div><div class="prog-val" style="color:var(--amber)">4</div></div>
+        <div class="prog-row"><div class="prog-label">Snacks</div><div class="prog-bar"><div class="prog-fill" style="width:37%;background:var(--amber)"></div></div><div class="prog-val" style="color:var(--amber)">3</div></div>
+        <div class="prog-row"><div class="prog-label">Bakery</div><div class="prog-bar"><div class="prog-fill" style="width:25%;background:var(--green)"></div></div><div class="prog-val" style="color:var(--green)">2</div></div>
+        <div class="prog-row"><div class="prog-label">Dry Goods</div><div class="prog-bar"><div class="prog-fill" style="width:62%;background:var(--blue)"></div></div><div class="prog-val" style="color:var(--blue)">5</div></div>
+      </div>
+    </div>
+
+    <!-- ══ INVENTORY ══ -->
+    <div class="screen" id="s-inventory">
+
+      <!-- Upload Excel Sheet -->
+      <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleExcelUpload(event)"/>
+      <button id="excel-upload-btn" onclick="document.getElementById('excel-file-input').click()" style="
+        width:100%;padding:14px 18px;border-radius:var(--r);margin-bottom:14px;
+        background:linear-gradient(135deg,#0F7A4A,#10B981);
+        color:#fff;border:none;font-family:var(--font-b);
+        display:flex;align-items:center;justify-content:space-between;
+        box-shadow:0 4px 18px rgba(16,185,129,.3);
+      ">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:18px">📊</div>
+          <div style="text-align:left">
+            <div style="font-size:14px;font-weight:700">Upload Excel Sheet</div>
+            <div style="font-size:11px;opacity:.8;margin-top:1px" id="excel-status-lbl">Import inventory from .xlsx or .csv</div>
+          </div>
+        </div>
+        <div style="font-size:11px;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-weight:600" id="excel-badge">UPLOAD</div>
+      </button>
+
+      <div class="search-row">
+        <div class="search-box">
+          <span style="font-size:15px">🔍</span>
+          <input placeholder="Search products..." id="inv-search" oninput="renderInv()"/>
+        </div>
+        <button class="header-btn" onclick="goTo('add')" style="background:var(--blue);border-color:var(--blue);color:#fff;font-size:20px">＋</button>
+      </div>
+      <div class="filter-pills">
+        <div class="filter-pill active" onclick="setFilter('all',this)">All</div>
+        <div class="filter-pill" onclick="setFilter('critical',this)">🔴 Critical</div>
+        <div class="filter-pill" onclick="setFilter('warning',this)">🟡 Warning</div>
+        <div class="filter-pill" onclick="setFilter('safe',this)">🟢 Safe</div>
+      </div>
+      <div class="inv-card" id="inv-list"></div>
+    </div>
+
+    <!-- ══ ADD ITEM ══ -->
+    <div class="screen" id="s-add">
+
+      <!-- Sync Database Button -->
+      <div style="margin-bottom:18px">
+        <button id="sync-db-btn" onclick="triggerSync()" style="
+          width:100%;padding:14px 18px;border-radius:var(--r);
+          background:linear-gradient(135deg,#0D4FA0,#2080F0);
+          color:#fff;border:none;font-family:var(--font-b);
+          display:flex;align-items:center;justify-content:space-between;
+          box-shadow:0 4px 18px rgba(32,128,240,.35);
+        ">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:18px">🔄</div>
+            <div style="text-align:left">
+              <div style="font-size:14px;font-weight:700">Sync Inventory Database</div>
+              <div style="font-size:11px;opacity:.75;margin-top:1px" id="sync-status-lbl">Tap to sync from your existing system</div>
+            </div>
+          </div>
+          <div style="font-size:11px;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:999px;font-weight:600" id="sync-badge">SYNC</div>
+        </button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+        <div style="flex:1;height:1px;background:var(--border)"></div>
+        <div style="font-size:11px;font-weight:600;color:var(--text3)">or add manually</div>
+        <div style="flex:1;height:1px;background:var(--border)"></div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Product Info</div>
+        <div class="form-card">
+          <div class="form-row">
+            <label>Product Name</label>
+            <input id="f-name" placeholder="e.g. Strawberries"/>
+          </div>
+          <div class="form-row">
+            <label>Location / Shelf</label>
+            <input id="f-loc" placeholder="e.g. Aisle 14, Chiller A2"/>
+          </div>
+          <div class="form-row">
+            <label>Category</label>
+            <select id="f-cat">
+              <option value="">Select category</option>
+              <option>Fresh Produce</option><option>Dairy</option><option>Snacks</option>
+              <option>Bakery</option><option>Dry Goods</option><option>Pharmacy</option>
+              <option>Beverages</option><option>Frozen</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Quantity & Pricing</div>
+        <div class="form-card">
+          <div class="form-row">
+            <label>Quantity</label>
+            <input id="f-qty" type="number" placeholder="48"/>
+          </div>
+          <div class="form-row">
+            <label>Unit</label>
+            <select id="f-unit">
+              <option>packs</option><option>boxes</option><option>cartons</option>
+              <option>kg</option><option>units</option><option>bottles</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Expiry Date</label>
+            <input id="f-exp" type="date"/>
+          </div>
+          <div class="form-row">
+            <label>Price (SGD)</label>
+            <input id="f-price" type="number" step="0.01" placeholder="3.90"/>
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Alert Settings</div>
+        <div class="form-card">
+          <div class="threshold-row">
+            <div class="threshold-opt" onclick="selThreshold('red',this)">
+              <div class="threshold-opt-label" style="color:var(--red)">🔴</div>
+              <div class="threshold-opt-label" style="color:var(--red)">Critical</div>
+              <div class="threshold-opt-days">3 days</div>
+            </div>
+            <div class="threshold-opt sel-amber" onclick="selThreshold('amber',this)">
+              <div class="threshold-opt-label" style="color:var(--amber)">🟡</div>
+              <div class="threshold-opt-label" style="color:var(--amber)">Warning</div>
+              <div class="threshold-opt-days">7 days</div>
+            </div>
+            <div class="threshold-opt" onclick="selThreshold('green',this)">
+              <div class="threshold-opt-label" style="color:var(--green)">🟢</div>
+              <div class="threshold-opt-label" style="color:var(--green)">Extended</div>
+              <div class="threshold-opt-days">14 days</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Auto-Action</label>
+            <select id="f-action">
+              <option>Suggest discount only</option>
+              <option>Auto-apply 20% discount</option>
+              <option>Find donation outlet</option>
+              <option>Notify manager via WhatsApp</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Assign Smart Tag</label>
+            <select id="f-tag">
+              <option value="">No tag assigned</option>
+              <option>TAG-A14 (Aisle 14)</option>
+              <option>TAG-C01 (Chiller A1)</option>
+              <option>TAG-S02 (Shelf 2)</option>
+              <option>TAG-B01 (Unassigned)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="form-submit-row">
+        <button class="btn-primary" onclick="submitForm()">💾 &nbsp;Save Tracker</button>
+        <button class="btn-secondary" onclick="goTo('inventory')">Cancel</button>
+      </div>
+    </div>
+
+    <!-- ══ AI AGENT ══ -->
+    <div class="screen" id="s-ai">
+      <div class="info-banner info">
+        <span>🤖</span><span>AI Agent has live access to your store's expiring stock. Ask anything.</span>
+      </div>
+      <div class="section-lbl">Expiring Context</div>
+      <div class="context-strip" id="ai-context"></div>
+      <div class="chat-messages" id="chat-msgs"></div>
+      <div class="section-lbl">Quick Questions</div>
+      <div class="chat-chips" id="chat-chips">
+        <div class="chat-chip" onclick="sendChip(this)">Pricing tips for strawberries</div>
+        <div class="chat-chip" onclick="sendChip(this)">Find donation outlet nearby</div>
+        <div class="chat-chip" onclick="sendChip(this)">Food trends this week</div>
+        <div class="chat-chip" onclick="sendChip(this)">Bundle deal ideas</div>
+        <div class="chat-chip" onclick="sendChip(this)">Draft a WhatsApp promo</div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="chat-input-bar">
+        <input id="chat-in" placeholder="Ask your AI agent..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+        <button class="chat-send" onclick="sendMsg()">→</button>
+      </div>
+    </div>
+
+    <!-- ══ OUTLETS ══ -->
+    <div class="screen" id="s-outlets">
+      <div class="info-banner warn">
+        <span>⚡</span><span><strong>AI Recommendation:</strong> 70 units expiring &lt;5 days. Food Bank SG can collect today — tap to arrange.</span>
+      </div>
+      <div id="outlets-list"></div>
+    </div>
+
+    <!-- ══ ANALYTICS ══ -->
+    <div class="screen" id="s-analytics">
+      <div class="metric-grid" id="metrics-grid"></div>
+      <div class="card">
+        <div class="card-title">Waste Saved — Weekly (SGD)</div>
+        <div class="chart-wrap" id="chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Actions Taken</div>
+        <div class="prog-row"><div class="prog-label">Discounted</div><div class="prog-bar"><div class="prog-fill" style="width:58%;background:var(--blue)"></div></div><div class="prog-val" style="color:var(--blue)">58%</div></div>
+        <div class="prog-row"><div class="prog-label">Donated</div><div class="prog-bar"><div class="prog-fill" style="width:27%;background:var(--green)"></div></div><div class="prog-val" style="color:var(--green)">27%</div></div>
+        <div class="prog-row"><div class="prog-label">Bundles</div><div class="prog-bar"><div class="prog-fill" style="width:11%;background:var(--amber)"></div></div><div class="prog-val" style="color:var(--amber)">11%</div></div>
+        <div class="prog-row"><div class="prog-label">No Action</div><div class="prog-bar"><div class="prog-fill" style="width:4%;background:var(--red)"></div></div><div class="prog-val" style="color:var(--red)">4%</div></div>
+      </div>
+    </div>
+
+    <!-- ══ SYNCLETS ══ -->
+    <div class="screen" id="s-synclets">
+      <div class="info-banner info">
+        <span>📡</span><span>Synclets are physical products that connect to Ripely. Each one you add deepens your store's automation.</span>
+      </div>
+
+      <div class="section-lbl">Your Synclets</div>
+
+      <!-- Synclet Card — tappable -->
+      <div onclick="goTo('synclet-detail')" style="background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:18px;margin-bottom:12px;box-shadow:0 1px 8px rgba(13,27,42,.05);cursor:pointer;transition:all .15s;active:background:var(--blue-xlight)">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:56px;height:56px;border-radius:var(--r-sm);background:linear-gradient(135deg,#1560CC,#2080F0);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">🏷️</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+              <div style="font-family:var(--font-h);font-size:16px;font-weight:800">Smart Pricing Tags</div>
+              <span class="pill pill-green">ACTIVE</span>
+            </div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.5">Our smart pricing tag that syncs with Ripely in real time. Automatically updates price and expiry status.</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+              <span class="pill pill-blue">BLE 5.0</span>
+              <span class="pill pill-blue">E-Ink</span>
+              <span class="pill pill-blue">12mo Battery</span>
+              <span class="pill pill-blue">IP54</span>
+            </div>
+          </div>
+          <div style="font-size:18px;color:var(--text3);flex-shrink:0">›</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px">
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px;text-align:center">
+            <div style="font-family:var(--font-m);font-size:18px;font-weight:800;color:var(--text)">10</div>
+            <div style="font-size:10px;color:var(--text2);margin-top:2px">Connected</div>
+          </div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px;text-align:center">
+            <div style="font-family:var(--font-m);font-size:18px;font-weight:800;color:var(--green)">10</div>
+            <div style="font-size:10px;color:var(--text2);margin-top:2px">Synced</div>
+          </div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px;text-align:center">
+            <div style="font-family:var(--font-m);font-size:18px;font-weight:800;color:var(--blue)">$1.99</div>
+            <div style="font-size:10px;color:var(--text2);margin-top:2px">per unit</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-lbl" style="margin-top:8px">Coming Soon</div>
+
+      <!-- Placeholder Synclet Cards -->
+      <div style="background:var(--surface);border-radius:var(--r);border:1.5px dashed var(--border);padding:18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;opacity:.6">
+        <div style="width:48px;height:48px;border-radius:var(--r-sm);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:1px solid var(--border)">🌡️</div>
+        <div>
+          <div style="font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:3px">Smart Shelf Sensor</div>
+          <div style="font-size:12px;color:var(--text2)">Temperature & humidity monitoring. Detects spoilage conditions before expiry.</div>
+          <div style="font-size:10px;font-weight:700;color:var(--text3);margin-top:6px;font-family:var(--font-m)">COMING Q1 2027</div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border-radius:var(--r);border:1.5px dashed var(--border);padding:18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;opacity:.6">
+        <div style="width:48px;height:48px;border-radius:var(--r-sm);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:1px solid var(--border)">📦</div>
+        <div>
+          <div style="font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:3px">Smart Stock Counter</div>
+          <div style="font-size:12px;color:var(--text2)">Shelf weight sensor that auto-updates quantity without manual counting.</div>
+          <div style="font-size:10px;font-weight:700;color:var(--text3);margin-top:6px;font-family:var(--font-m)">COMING Q2 2027</div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border-radius:var(--r);border:1.5px dashed var(--border);padding:18px;margin-bottom:20px;display:flex;align-items:center;gap:14px;opacity:.6">
+        <div style="width:48px;height:48px;border-radius:var(--r-sm);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:1px solid var(--border)">📷</div>
+        <div>
+          <div style="font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:3px">Shelf Camera Module</div>
+          <div style="font-size:12px;color:var(--text2)">AI-powered camera that visually inspects produce quality and flags spoilage.</div>
+          <div style="font-size:10px;font-weight:700;color:var(--text3);margin-top:6px;font-family:var(--font-m)">COMING Q3 2027</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ SYNCLET DETAIL ══ -->
+    <div class="screen" id="s-synclet-detail">
+
+      <!-- Header info -->
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+        <div style="width:56px;height:56px;border-radius:var(--r-sm);background:linear-gradient(135deg,#1560CC,#2080F0);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">🏷️</div>
+        <div>
+          <div style="font-family:var(--font-h);font-size:20px;font-weight:800">Smart Pricing Tags</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">Smart Pricing Tag · BLE 5.0 · E-Ink</div>
+        </div>
+      </div>
+
+      <!-- BLE Pairing Button -->
+      <button id="ble-pair-btn" onclick="startBLEPairing()" style="
+        width:100%;padding:16px 18px;border-radius:var(--r);
+        background:linear-gradient(135deg,#0D4FA0,#2080F0);
+        color:#fff;border:none;font-family:var(--font-b);
+        display:flex;align-items:center;justify-content:space-between;
+        box-shadow:0 4px 18px rgba(32,128,240,.35);
+        margin-bottom:20px;
+      ">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:20px">📶</div>
+          <div style="text-align:left">
+            <div style="font-size:15px;font-weight:700">Bluetooth Pairing</div>
+            <div style="font-size:11px;opacity:.75;margin-top:1px" id="ble-status-lbl">Tap to scan for nearby Synclets</div>
+          </div>
+        </div>
+        <div id="ble-badge" style="font-size:11px;background:rgba(255,255,255,.15);padding:4px 12px;border-radius:999px;font-weight:700">SCAN</div>
+      </button>
+
+      <!-- Connected Tags -->
+      <div class="section-lbl">Connected Tags (10)</div>
+      <div id="tag-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px"></div>
+
+      <!-- Pricing -->
+      <div class="card">
+        <div class="card-title">Pricing</div>
+        <div style="display:flex;gap:12px">
+          <div style="flex:1;background:var(--blue-xlight);border:1px solid rgba(32,128,240,.2);border-radius:var(--r-sm);padding:14px;text-align:center">
+            <div style="font-family:var(--font-m);font-size:22px;font-weight:800;color:var(--blue)">$1.99</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:4px">per unit</div>
+          </div>
+          <div style="flex:1;background:var(--blue-xlight);border:1px solid rgba(32,128,240,.2);border-radius:var(--r-sm);padding:14px;text-align:center">
+            <div style="font-family:var(--font-m);font-size:22px;font-weight:800;color:var(--blue)">$250</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:4px">100 units bulk</div>
+          </div>
+        </div>
+        <button onclick="toast('🛒 Order request sent — our team will follow up shortly','info')" style="width:100%;height:44px;border-radius:var(--r-sm);background:var(--blue);color:#fff;font-size:14px;font-weight:700;border:none;font-family:var(--font-b);margin-top:12px">Order More Synclets</button>
+      </div>
+
+    </div>
+
+  </div><!-- /screen-wrap -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-tab active" id="tab-home" onclick="goTo('home')">
+      <div class="nav-tab-icon">🏠</div>
+      <div class="nav-tab-label">Home</div>
+    </div>
+    <div class="nav-tab" id="tab-inventory" onclick="goTo('inventory')">
+      <div class="nav-tab-icon">📦</div>
+      <div class="nav-tab-label">Inventory</div>
+      <div class="nav-tab-badge">4</div>
+    </div>
+    <div class="nav-tab" id="tab-add" onclick="goTo('add')" style="position:relative;top:-4px">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;box-shadow:0 4px 16px rgba(32,128,240,.45)">＋</div>
+      <div class="nav-tab-label" style="margin-top:-2px">Add</div>
+    </div>
+    <div class="nav-tab" id="tab-ai" onclick="goTo('ai')">
+      <div class="nav-tab-icon">🤖</div>
+      <div class="nav-tab-label">AI</div>
+    </div>
+    <div class="nav-tab" id="tab-synclets" onclick="goTo('synclets')">
+      <div class="nav-tab-icon">📡</div>
+      <div class="nav-tab-label">Synclet</div>
+    </div>
+  </nav>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="product-modal" onclick="closeModal('product-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeModal('product-modal')">✕</button>
+    <div class="sheet-title" id="pm-title">Product</div>
+    <div id="pm-body"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="notif-modal" onclick="closeModal('notif-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeModal('notif-modal')">✕</button>
+    <div class="sheet-title">Notifications</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="padding:13px;background:var(--red-light);border-radius:var(--r-sm);border:1px solid rgba(239,68,68,.25);cursor:pointer" onclick="closeModal('notif-modal');openProduct('Strawberries')">
+        <div style="font-size:10px;font-weight:700;color:var(--red);font-family:var(--font-m);margin-bottom:4px">⚠ CRITICAL · just now</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:2px">Strawberries expiring in 3 days</div>
+        <div style="font-size:12px;color:var(--text2)">48 packs · Aisle 14</div>
+      </div>
+      <div style="padding:13px;background:var(--amber-light);border-radius:var(--r-sm);border:1px solid rgba(245,158,11,.25);cursor:pointer" onclick="closeModal('notif-modal')">
+        <div style="font-size:10px;font-weight:700;color:#92400E;font-family:var(--font-m);margin-bottom:4px">⚡ WARNING · 2h ago</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:2px">Whole Milk 1L — 5 days left</div>
+        <div style="font-size:12px;color:var(--text2)">22 cartons · Chiller A2</div>
+      </div>
+      <div style="padding:13px;background:var(--blue-xlight);border-radius:var(--r-sm);border:1px solid rgba(32,128,240,.2);cursor:pointer" onclick="closeModal('notif-modal')">
+        <div style="font-size:10px;font-weight:700;color:var(--blue);font-family:var(--font-m);margin-bottom:4px">🤖 AI INSIGHT · 4h ago</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:2px">Strawberry matcha trending in SG</div>
+        <div style="font-size:12px;color:var(--text2)">Consider a flash promo today</div>
+      </div>
+      <div style="padding:13px;background:var(--green-light);border-radius:var(--r-sm);border:1px solid rgba(16,185,129,.25)">
+        <div style="font-size:10px;font-weight:700;color:var(--green);font-family:var(--font-m);margin-bottom:4px">✅ SYNCED · yesterday</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:2px">16 smart tags synced</div>
+        <div style="font-size:12px;color:var(--text2)">TAG-A14 & TAG-C01 display updated</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const PRODUCTS=[
+  {name:'Strawberries',loc:'Aisle 14',qty:'48 packs',exp:'2026-04-13',days:3,u:'critical',price:'$4.50'},
+  {name:'Whole Milk 1L',loc:'Chiller A2',qty:'22 cartons',exp:'2026-04-15',days:5,u:'critical',price:'$3.20'},
+  {name:'Croissants',loc:'Bakery',qty:'12 pcs',exp:'2026-04-11',days:1,u:'critical',price:'$1.80'},
+  {name:'Choco Pocky',loc:'Shelf 2',qty:'60 boxes',exp:'2026-04-20',days:10,u:'warning',price:'$2.90'},
+  {name:'Greek Yogurt',loc:'Chiller B1',qty:'15 tubs',exp:'2026-04-24',days:14,u:'warning',price:'$5.80'},
+  {name:'Orange Juice',loc:'Chiller A1',qty:'24 cartons',exp:'2026-04-28',days:18,u:'safe',price:'$4.10'},
+  {name:'Soy Milk 1L',loc:'Chiller A3',qty:'30 cartons',exp:'2026-05-01',days:21,u:'safe',price:'$2.80'},
+  {name:'Brown Rice 5kg',loc:'Dry Goods',qty:'80 bags',exp:'2026-07-10',days:90,u:'safe',price:'$12.00'},
+  {name:'Instant Noodles',loc:'Aisle 3',qty:'120 packs',exp:'2026-08-15',days:127,u:'safe',price:'$1.50'},
+  {name:'Cheddar Cheese',loc:'Chiller B2',qty:'18 blocks',exp:'2026-05-05',days:25,u:'safe',price:'$7.20'},
+];
+
+const OUTLETS=[
+  {icon:'🍽️',bg:'#EBF4FF',name:'Food Bank Singapore',desc:'Accepts perishables up to 3 days before expiry. Free island-wide collection.',tags:[{l:'Donate',c:'blue'},{l:'Free',c:'green'}],msg:'📞 Food Bank SG contacted — pickup arranged 3pm today'},
+  {icon:'🛒',bg:'#FFFBEB',name:'Too Good To Go',desc:'List near-expiry items as mystery bags. Avg 40% price recovery.',tags:[{l:'Discount',c:'amber'},{l:'Live',c:'green'}],msg:'🛒 Listing created on Too Good To Go'},
+  {icon:'🌱',bg:'#ECFDF5',name:'Willing Hearts',desc:'Soup kitchen at 7 Defu Lane. Accepts produce Mon–Sat, 7am–3pm.',tags:[{l:'Donate',c:'blue'}],msg:'🌱 Willing Hearts drop-off confirmed for tomorrow 8am'},
+  {icon:'🏬',bg:'#FFF7ED',name:'Shopee Flash Sale',desc:'List F&B at 30–50% off. Listing auto-expires with your stock.',tags:[{l:'Discount',c:'amber'}],msg:'📲 Shopee Flash listing created at 35% off'},
+  {icon:'🏠',bg:'#EBF4FF',name:'Neighbours United SG',desc:'Community fridges at 12 HDB estates. Nearest: Blk 412 (0.3km).',tags:[{l:'Donate',c:'blue'},{l:'24/7',c:'green'}],msg:'🏠 Drop-off confirmed at community fridge Blk 412'},
+  {icon:'🚀',bg:'#ECFDF5',name:'GrabMart Flash',desc:'Same-day delivery to hyper-local buyers. 12% commission per sale.',tags:[{l:'Discount',c:'amber'},{l:'Same-Day',c:'green'}],msg:'📦 GrabMart listing live — same-day delivery enabled'},
+];
+
+const METRICS=[
+  {icon:'💰',val:'$847',label:'Waste saved this month',trend:'↑ 34% vs March',up:true},
+  {icon:'📦',val:'143',label:'Items rescued from waste',trend:'↑ 18% this month',up:true},
+  {icon:'⚡',val:'87%',label:'Alert response rate',trend:'↓ 3% — improve staff',up:false},
+  {icon:'🏷️',val:'67',label:'Auto-discounts via tags',trend:'↑ 52% automated',up:true},
+  {icon:'♻️',val:'38',label:'Items donated to outlets',trend:'22kg food rescued',up:true},
+  {icon:'⭐',val:'94',label:'Compliance score /100',trend:'Top 15% SG SMEs',up:true},
+];
+
+const AI_REPLIES={
+  'Pricing tips for strawberries':'🍓 For 48 packs expiring in <strong>3 days</strong>:\n\n<strong>1. Today:</strong> Flash 25% discount — update smart tag automatically\n<strong>2. Tomorrow:</strong> Bundle 2 packs for price of 1.5\n<strong>3. If unsold:</strong> List on Too Good To Go for 40% recovery\n\nStrawberry matcha combos are trending in SG this week — a WhatsApp blast could drive foot traffic fast!',
+  'Find donation outlet nearby':'📍 Nearest options for Prime Mart Bedok:\n\n🌱 <strong>Willing Hearts</strong> — 7 Defu Lane (2.1km) · Until 3pm today\n🍽️ <strong>Food Bank SG</strong> — Free pickup available now\n🏠 <strong>Neighbours United</strong> — Community fridge Blk 412 (0.3km) · 24/7\n\nWant me to contact Willing Hearts to arrange pickup?',
+  'Food trends this week':'📈 <strong>SG F&B trends this week:</strong>\n\n1. 🍓 Strawberry matcha desserts — perfect for your expiring stock!\n2. 💪 High-protein snacks — bundle Choco Pocky with protein messaging\n3. ♻️ Zero-waste branding resonates strongly with SG consumers\n4. 🥛 Dairy alternatives growing — promote Soy Milk alongside expiring dairy\n\nWant me to draft an Instagram or WhatsApp promo caption?',
+  'Bundle deal ideas':'🎁 <strong>Bundle strategies:</strong>\n\n<strong>Combo 1:</strong> Strawberries + Greek Yogurt = "Breakfast Bowl Kit" — $7.80 (save $2.50)\n<strong>Combo 2:</strong> Whole Milk + Choco Pocky = "Snack Pack" — $5.80 (save $1.30)\n<strong>Combo 3:</strong> 3× Strawberry packs for $10 (was $13.50)\n\nSmart tags can display the bundle price automatically!',
+  'Draft a WhatsApp promo':'📱 <strong>WhatsApp broadcast draft:</strong>\n\n"🍓 FLASH DEAL — Today Only!\nFresh Strawberries now 25% OFF at Prime Mart Bedok. Perfect for smoothie bowls & desserts! 🎉\n\nOnly while stocks last. Aisle 14. See you soon! 🏪"\n\nWant me to add an expiry countdown or a call-to-action link?',
+};
+
+// ── STATE ─────────────────────────────────────────────
+let currentScreen='home';
+let invFilter='all';
+
+// ── SYNCLET DETAIL ────────────────────────────────────
+const TAGS=[
+  {id:'syncmin00001',product:'Strawberries',loc:'Aisle 14',batt:78,synced:true},
+  {id:'syncmin00002',product:'Whole Milk 1L',loc:'Chiller A2',batt:45,synced:true},
+  {id:'syncmin00003',product:'Choco Pocky',loc:'Shelf 2',batt:91,synced:true},
+  {id:'syncmin00004',product:'Greek Yogurt',loc:'Chiller B1',batt:23,synced:true},
+  {id:'syncmin00005',product:'Orange Juice',loc:'Chiller A1',batt:67,synced:true},
+  {id:'syncmax00001',product:'Brown Rice 5kg',loc:'Dry Goods',batt:88,synced:true},
+  {id:'syncmax00002',product:'Instant Noodles',loc:'Aisle 3',batt:12,synced:true},
+  {id:'syncmax00003',product:'Cheddar Cheese',loc:'Chiller B2',batt:55,synced:true},
+  {id:'syncmax00004',product:'Soy Milk 1L',loc:'Chiller A3',batt:82,synced:true},
+  {id:'syncmax00005',product:'Croissants',loc:'Bakery',batt:39,synced:true},
+];
+
+function renderTagList(){
+  const el=document.getElementById('tag-list');
+  if(!el||el.children.length)return;
+  TAGS.forEach(t=>{
+    const battColor=t.batt>50?'var(--green)':t.batt>20?'var(--amber)':'var(--red)';
+    const isMax=t.id.startsWith('syncmax');
+    const div=document.createElement('div');
+    div.style.cssText='background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--border);padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 6px rgba(13,27,42,.04)';
+    div.innerHTML=`
+      <div style="width:36px;height:36px;border-radius:8px;background:${isMax?'linear-gradient(135deg,#0D4FA0,#2080F0)':'var(--blue-light)'};display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🏷️</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:var(--font-m);font-size:12px;font-weight:600;color:var(--blue);margin-bottom:2px">${t.id}</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.product}</div>
+        <div style="font-size:11px;color:var(--text3);font-family:var(--font-m)">${t.loc}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <span class="pill pill-green" style="margin-bottom:5px;display:inline-block">SYNCED</span>
+        <div style="display:flex;align-items:center;gap:5px;margin-top:4px">
+          <div style="width:36px;height:4px;background:var(--border);border-radius:999px;overflow:hidden"><div style="width:${t.batt}%;height:100%;background:${battColor};border-radius:999px"></div></div>
+          <div style="font-size:10px;font-family:var(--font-m);font-weight:600;color:${battColor}">${t.batt}%</div>
+        </div>
+      </div>
+    `;
+    div.onclick=()=>toast(`🔄 ${t.id} synced successfully`,'success');
+    el.appendChild(div);
+  });
+}
+
+function startBLEPairing(){
+  const btn=document.getElementById('ble-pair-btn');
+  const lbl=document.getElementById('ble-status-lbl');
+  const badge=document.getElementById('ble-badge');
+  lbl.textContent='Scanning for nearby Synclets...';
+  badge.textContent='...';
+  btn.style.opacity='0.75';
+  setTimeout(()=>{lbl.textContent='Found 10 devices — connecting...';badge.textContent='⏳';},1000);
+  setTimeout(()=>{lbl.textContent='Authenticating BLE handshake...';},2000);
+  setTimeout(()=>{
+    lbl.textContent='All 10 Synclets paired & connected ✓';
+    badge.textContent='✓ PAIRED';
+    btn.style.opacity='1';
+    toast('📶 All 10 Synclets paired via Bluetooth','success');
+  },3200);
+}
+
+
+
+
+// ── EXCEL UPLOAD ──────────────────────────────────────
+function handleExcelUpload(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const lbl=document.getElementById('excel-status-lbl');
+  const badge=document.getElementById('excel-badge');
+  const btn=document.getElementById('excel-upload-btn');
+
+  lbl.textContent='Reading '+file.name+'...';
+  badge.textContent='...';
+  btn.style.opacity='0.75';
+
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const data=new Uint8Array(e.target.result);
+      const workbook=XLSX.read(data,{type:'array',cellDates:true});
+      const sheetName=workbook.SheetNames[0];
+      const sheet=workbook.Sheets[sheetName];
+      const rows=XLSX.utils.sheet_to_json(sheet,{defval:''});
+
+      setTimeout(()=>{
+        lbl.textContent='Mapping columns & calculating urgency...';
+        badge.textContent='⏳';
+      },500);
+
+      setTimeout(()=>{
+        const imported=mapExcelRows(rows);
+        if(imported.length===0){
+          lbl.textContent='No valid rows found in file';
+          badge.textContent='⚠ EMPTY';
+          btn.style.opacity='1';
+          toast('⚠️ No valid product rows found in that file','error');
+          return;
+        }
+        PRODUCTS.length=0;
+        imported.forEach(p=>PRODUCTS.push(p));
+
+        lbl.textContent=`Imported ${imported.length} items · ${file.name}`;
+        badge.textContent='✓ DONE';
+        btn.style.opacity='1';
+        toast(`✅ ${imported.length} items imported from ${file.name}`,'success');
+        renderInv();
+        renderHome();
+      },1400);
+
+    }catch(err){
+      lbl.textContent='Could not read file — check format';
+      badge.textContent='⚠ ERROR';
+      btn.style.opacity='1';
+      toast('❌ Could not parse that file. Try .xlsx or .csv','error');
+    }
+  };
+  reader.onerror=function(){
+    lbl.textContent='Error reading file';
+    badge.textContent='⚠ ERROR';
+    btn.style.opacity='1';
+    toast('❌ Error reading file','error');
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function mapExcelRows(rows){
+  const findKey=(row,candidates)=>{
+    const keys=Object.keys(row);
+    for(const c of candidates){
+      const match=keys.find(k=>k.toLowerCase().replace(/[^a-z0-9]/g,'')===c.toLowerCase().replace(/[^a-z0-9]/g,''));
+      if(match)return match;
+    }
+    return null;
+  };
+
+  const out=[];
+  rows.forEach(row=>{
+    const nameKey=findKey(row,['name','product','productname','item','itemname']);
+    const locKey=findKey(row,['location','loc','shelf','aisle']);
+    const qtyKey=findKey(row,['quantity','qty','stock']);
+    const unitKey=findKey(row,['unit','units']);
+    const expKey=findKey(row,['expirydate','expiry','expdate','expires']);
+    const priceKey=findKey(row,['price','sgd','cost']);
+
+    const name=nameKey?String(row[nameKey]).trim():'';
+    if(!name)return;
+
+    let expRaw=expKey?row[expKey]:'';
+    let expDate;
+    if(expRaw instanceof Date){
+      expDate=expRaw;
+    } else if(typeof expRaw==='number'){
+      expDate=new Date(Math.round((expRaw-25569)*86400*1000));
+    } else if(expRaw){
+      expDate=new Date(expRaw);
+    }
+    if(!expDate||isNaN(expDate.getTime())){
+      expDate=new Date(Date.now()+1000*60*60*24*14);
+    }
+
+    const today=new Date('2026-04-10');
+    const days=Math.max(0,Math.round((expDate-today)/(1000*60*60*24)));
+    const urgency=days<=3?'critical':days<=7?'warning':'safe';
+
+    out.push({
+      name,
+      loc: locKey?String(row[locKey]).trim():'Unassigned',
+      qty: qtyKey?`${row[qtyKey]} ${unitKey?row[unitKey]:'units'}`:'—',
+      exp: expDate.toISOString().split('T')[0],
+      days,
+      u: urgency,
+      price: priceKey?`$${parseFloat(row[priceKey]).toFixed(2)}`:'—'
+    });
+  });
+  return out;
+}
+
+
+function triggerSync(){
+  const btn=document.getElementById('sync-db-btn');
+  const lbl=document.getElementById('sync-status-lbl');
+  const badge=document.getElementById('sync-badge');
+  lbl.textContent='Connecting to database...';
+  badge.textContent='...';
+  btn.style.opacity='0.7';
+  setTimeout(()=>{
+    lbl.textContent='Fetching inventory records...';
+    badge.textContent='⏳';
+  },1000);
+  setTimeout(()=>{
+    lbl.textContent='Last synced just now · 24 items imported';
+    badge.textContent='✓ SYNCED';
+    btn.style.opacity='1';
+    toast('✅ Inventory synced — 24 items imported','success');
+  },2400);
+}
+
+// ── NAVIGATION ───────────────────────────────────────
+function goTo(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('s-'+screen).classList.add('active');
+  const tab=document.getElementById('tab-'+screen);
+  if(tab) tab.classList.add('active');
+  const titles={home:'',inventory:'Inventory',add:'Add Item',ai:'AI Agent',outlets:'Expiry Outlets',analytics:'Analytics',synclets:'Synclet','synclet-detail':'Smart Pricing Tags'};
+  document.getElementById('header-title').textContent=titles[screen]||'';
+  document.getElementById('header-logo').style.visibility=screen==='home'?'visible':'hidden';
+  currentScreen=screen;
+  if(screen==='inventory') renderInv();
+  if(screen==='analytics') renderAnalytics();
+  if(screen==='outlets') renderOutlets();
+  if(screen==='ai') initAI();
+  if(screen==='synclet-detail') renderTagList();
+  document.querySelector('.screen-wrap').scrollTop=0;
+}
+
+// ── HOME ─────────────────────────────────────────────
+function renderHome(){
+  const el=document.getElementById('home-items');
+  const items=PRODUCTS.filter(p=>p.u!=='safe').slice(0,4);
+  el.innerHTML=items.map(p=>{
+    const dc=p.u==='critical'?'red':p.u==='warning'?'amber':'green';
+    return `<div class="item-row" onclick="openProduct('${p.name}')">
+      <div class="item-dot dot-${dc}"></div>
+      <div class="item-info">
+        <div class="item-name">${p.name}</div>
+        <div class="item-sub">${p.loc} · ${p.qty}</div>
+      </div>
+      <div class="item-right">
+        <div class="item-days ${dc}">${p.days}d</div>
+        <div class="pill pill-${dc}" style="margin-top:4px">${p.u.toUpperCase()}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── INVENTORY ─────────────────────────────────────────
+function setFilter(f,el){
+  invFilter=f;
+  document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderInv();
+}
+
+function renderInv(){
+  const q=(document.getElementById('inv-search').value||'').toLowerCase();
+  const el=document.getElementById('inv-list');
+  const filtered=PRODUCTS.filter(p=>{
+    const matchF=invFilter==='all'||p.u===invFilter;
+    const matchQ=p.name.toLowerCase().includes(q)||p.loc.toLowerCase().includes(q);
+    return matchF&&matchQ;
+  });
+  if(!filtered.length){el.innerHTML='<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">No items found</div>';return;}
+  el.innerHTML=filtered.map(p=>{
+    const dc=p.u==='critical'?'red':p.u==='warning'?'amber':'green';
+    return `<div class="inv-item" onclick="openProduct('${p.name}')">
+      <div class="inv-item-left">
+        <div class="inv-item-name">${p.name}</div>
+        <div class="inv-item-meta">${p.loc} · ${p.qty}</div>
+      </div>
+      <div class="inv-item-right">
+        <div class="pill pill-${dc}">${p.u.toUpperCase()}</div>
+        <div class="item-days ${dc}" style="font-size:11px">${p.days} days left</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── PRODUCT MODAL ─────────────────────────────────────
+function openProduct(name){
+  const p=PRODUCTS.find(x=>x.name===name)||PRODUCTS[0];
+  const dc=p.u==='critical'?'red':p.u==='warning'?'amber':'green';
+  const dcColor=p.u==='critical'?'var(--red)':p.u==='warning'?'var(--amber)':'var(--green)';
+  document.getElementById('pm-title').textContent=p.name;
+  document.getElementById('pm-body').innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-box">
+        <div class="detail-box-label">Urgency</div>
+        <div class="detail-box-val"><span class="pill pill-${dc}">${p.u.toUpperCase()}</span></div>
+      </div>
+      <div class="detail-box">
+        <div class="detail-box-label">Days Left</div>
+        <div class="detail-box-val" style="color:${dcColor};font-family:var(--font-m)">${p.days} days</div>
+      </div>
+      <div class="detail-box">
+        <div class="detail-box-label">Location</div>
+        <div class="detail-box-val" style="font-size:13px">${p.loc}</div>
+      </div>
+      <div class="detail-box">
+        <div class="detail-box-label">Quantity</div>
+        <div class="detail-box-val" style="font-size:13px">${p.qty}</div>
+      </div>
+      <div class="detail-box">
+        <div class="detail-box-label">Expiry</div>
+        <div class="detail-box-val" style="font-size:12px;font-family:var(--font-m)">${p.exp}</div>
+      </div>
+      <div class="detail-box">
+        <div class="detail-box-label">Price</div>
+        <div class="detail-box-val">${p.price}</div>
+      </div>
+    </div>
+    <div class="ai-rec-box">
+      <div class="ai-rec-label">🤖 AI Recommendation</div>
+      <div class="ai-rec-text">Apply 25% discount and sync smart tag display immediately. If unsold by tomorrow, contact Food Bank SG for free collection today.</div>
+    </div>
+    <div class="sheet-btns">
+      <button class="sheet-btn primary" onclick="toast('🏷️ Discount applied to smart tag','success');closeModal('product-modal')">Apply Discount</button>
+      <button class="sheet-btn secondary" onclick="closeModal('product-modal');goTo('outlets')">Find Outlet</button>
+      <button class="sheet-btn secondary" onclick="closeModal('product-modal');goTo('ai')">Ask AI</button>
+    </div>
+  `;
+  openModal('product-modal');
+}
+
+// ── AI ────────────────────────────────────────────────
+let aiReady=false;
+function initAI(){
+  if(aiReady) return;
+  aiReady=true;
+  // context chips
+  const ctx=document.getElementById('ai-context');
+  PRODUCTS.filter(p=>p.u!=='safe').forEach(p=>{
+    const dc=p.u==='critical'?'var(--red)':'var(--amber)';
+    ctx.innerHTML+=`<div class="context-chip"><div class="context-chip-name">${p.name}</div><div class="context-chip-days" style="color:${dc}">${p.days}d</div></div>`;
+  });
+  // initial messages
+  addAIBubble("Hi! I'm your inventory AI for <strong>Prime Mart — Bedok</strong>. You have 4 items expiring soon. Strawberries are most urgent — 48 packs expiring in 3 days. What would you like to do?");  addAIBubble("📊 <strong>Quick insight:</strong> Strawberry matcha desserts are trending in Singapore this week — a flash promo today could move your stock fast!");
+}
+
+function sendChip(el){
+  const msg=el.textContent;
+  addUserBubble(msg);
+  el.remove();
+  setTimeout(()=>addAIBubble(AI_REPLIES[msg]||"Let me look into that for your store and get back to you shortly."),900);
+}
+
+function sendMsg(){
+  const input=document.getElementById('chat-in');
+  const msg=input.value.trim();
+  if(!msg)return;
+  input.value='';
+  addUserBubble(msg);
+  const key=Object.keys(AI_REPLIES).find(k=>msg.toLowerCase().includes(k.toLowerCase().split(' ')[0]));
+  setTimeout(()=>addAIBubble(key?AI_REPLIES[key]:"Great question! Based on your current expiry data and Singapore retail trends, I'd focus on your critical items first — especially the strawberries. Would you like specific pricing or donation suggestions?"),900);
+}
+
+function addUserBubble(text){
+  const el=document.getElementById('chat-msgs');
+  el.innerHTML+=`<div class="bubble-wrap user"><div class="bubble-avatar">PM</div><div class="bubble">${text}</div></div>`;
+  el.scrollIntoView({behavior:'smooth',block:'end'});
+}
+
+function addAIBubble(text){
+  const el=document.getElementById('chat-msgs');
+  el.innerHTML+=`<div class="bubble-wrap ai"><div class="bubble-avatar">🤖</div><div class="bubble">${text.replace(/\n/g,'<br>')}</div></div>`;
+  el.scrollIntoView({behavior:'smooth',block:'end'});
+}
+
+// ── OUTLETS ───────────────────────────────────────────
+function renderOutlets(){
+  const el=document.getElementById('outlets-list');
+  if(el.children.length)return;
+  OUTLETS.forEach(o=>{
+    const tagsHtml=o.tags.map(t=>`<span class="otag otag-${t.c}">${t.l}</span>`).join('');
+    const div=document.createElement('div');
+    div.className='outlet-card';
+    div.innerHTML=`<div class="outlet-icon" style="background:${o.bg}">${o.icon}</div><div style="flex:1;min-width:0"><div class="outlet-name">${o.name}</div><div class="outlet-desc">${o.desc}</div><div class="outlet-tags-row">${tagsHtml}</div></div>`;
+    div.onclick=()=>toast(o.msg,'success');
+    el.appendChild(div);
+  });
+}
+
+// ── ANALYTICS ─────────────────────────────────────────
+function renderAnalytics(){
+  // Metrics
+  const mg=document.getElementById('metrics-grid');
+  if(!mg.children.length){
+    METRICS.forEach(m=>{
+      const div=document.createElement('div');
+      div.className='metric-box';
+      div.innerHTML=`<div class="metric-icon">${m.icon}</div><div class="metric-val">${m.val}</div><div class="metric-label">${m.label}</div><div class="metric-trend ${m.up?'trend-up':'trend-dn'}">${m.trend}</div>`;
+      mg.appendChild(div);
+    });
+  }
+  // Chart
+  const ch=document.getElementById('chart');
+  if(!ch.children.length){
+    const weeks=[{w:'Wk1',v:142},{w:'Wk2',v:198},{w:'Wk3',v:267},{w:'Wk4',v:240}];
+    const max=267;
+    weeks.forEach(w=>{
+      const h=Math.round((w.v/max)*85);
+      const col=document.createElement('div');
+      col.className='chart-col';
+      col.innerHTML=`<div class="chart-v">$${w.v}</div><div class="chart-bar" style="height:${h}px;background:var(--blue)"></div><div class="chart-lbl">${w.w}</div>`;
+      ch.appendChild(col);
+    });
+  }
+}
+
+// ── ADD FORM ──────────────────────────────────────────
+function selThreshold(t,el){
+  document.querySelectorAll('.threshold-opt').forEach(o=>{o.className='threshold-opt'});
+  el.classList.add(`sel-${t}`);
+}
+
+function submitForm(){
+  const name=document.getElementById('f-name').value;
+  const exp=document.getElementById('f-exp').value;
+  if(!name){toast('❌ Please enter a product name','error');return;}
+  if(!exp){toast('❌ Please select an expiry date','error');return;}
+  toast(`✅ "${name}" tracker saved`,'success');
+  setTimeout(()=>goTo('inventory'),500);
+}
+
+// ── MODALS ────────────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+// ── TOAST ─────────────────────────────────────────────
+function toast(msg,type='info'){
+  const wrap=document.getElementById('toasts');
+  const div=document.createElement('div');
+  div.className=`toast ${type}`;
+  div.textContent=msg;
+  wrap.appendChild(div);
+  setTimeout(()=>div.remove(),3500);
+}
+
+// ── INIT ──────────────────────────────────────────────
+renderHome();
+renderInv();
+goTo('home');
+setTimeout(()=>toast('⚠ Strawberries expiring in 3 days — action needed','error'),1800);
+
+// prevent double-tap zoom on iOS
+let lastTap=0;
+document.addEventListener('touchend',e=>{
+  const now=Date.now();
+  if(now-lastTap<350)e.preventDefault();
+  lastTap=now;},{passive:false});
+</script>
+</body>
+</html>
